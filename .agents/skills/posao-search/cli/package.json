@@ -1,0 +1,19 @@
+{
+  "name": "posao-cli",
+  "version": "1.0.0",
+  "description": "CLI for searching jobs on Posao.hr (Croatia)",
+  "type": "module",
+  "main": "src/cli.ts",
+  "bin": {
+    "posao": "src/cli.ts"
+  },
+  "scripts": {
+    "start": "bun run src/cli.ts",
+    "test": "bun test --timeout 30000",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/bun": "latest"
+  }
+}
