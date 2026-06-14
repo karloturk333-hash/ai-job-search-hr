@@ -12,7 +12,7 @@ instructions on the expected format and how to convert from Excel.
 
 Usage:
     python salary_lookup.py "Company Name"
-    python salary_lookup.py "Company Name" --city "København"
+    python salary_lookup.py "Company Name" --city "Zagreb"
     python salary_lookup.py "Company Name" --json
     python salary_lookup.py --list-all
 """
@@ -26,18 +26,24 @@ from pathlib import Path
 
 DATA_FILE = Path(__file__).parent / "salary_data.json"
 
-# Common Danish <-> anglicized spelling variants
+# Common Croatian <-> anglicized spelling variants (diacritic folding)
 SPELLING_VARIANTS = {
-    "ø": "o", "æ": "ae", "å": "aa",
-    "ö": "o", "ä": "ae", "ü": "u",
+    "č": "c", "ć": "c", "đ": "dj", "š": "s", "ž": "z",
+    "Č": "c", "Ć": "c", "Đ": "dj", "Š": "s", "Ž": "z",
 }
 
-# Legal suffixes and noise to strip when matching company names
+# Legal suffixes and noise to strip when matching company names.
+# Croatian legal forms: d.o.o., j.d.o.o., d.d., k.d., j.t.d., obrt.
+# (Order matters: strip the longer j.d.o.o. before d.o.o./d.d.)
 STRIP_PATTERNS = [
-    r"\ba/s\b", r"\baps\b", r"\bi/s\b", r"\bp/s\b", r"\bk/s\b",
-    r"\bivs\b", r"\bamba\b", r"\ba\.m\.b\.a\.\b",
-    r"\(vg\)", r"\(.*?\)",  # (VG) and other parentheticals
-    r"\bdanmark\b", r"\bdenmark\b", r"\bscandinavia\b", r"\bnordic\b",
+    r"\bj\.?d\.?o\.?o\.?(?!\w)",   # j.d.o.o.
+    r"\bd\.?o\.?o\.?(?!\w)",       # d.o.o.
+    r"\bd\.?d\.?(?!\w)",     # d.d.
+    r"\bk\.?d\.?(?!\w)",     # k.d.
+    r"\bj\.?t\.?d\.?(?!\w)", # j.t.d.
+    r"\bobrt\b",
+    r"\(.*?\)",  # parentheticals
+    r"\bhrvatska\b", r"\bcroatia\b", r"\bscandinavia\b", r"\bnordic\b",
     r"\bgroup\b", r"\bholding\b",
     r",\s*.*$",  # everything after comma (sub-entities)
 ]
@@ -62,15 +68,17 @@ def normalize(s):
     s = s.lower().strip()
     for pat in STRIP_PATTERNS:
         s = re.sub(pat, "", s)
-    s = re.sub(r"[^a-zæøåöäü0-9]", "", s)
+    for src, dst in SPELLING_VARIANTS.items():
+        s = s.replace(src, dst)
+    s = re.sub(r"[^a-z0-9]", "", s)
     return s.strip()
 
 
 def anglicize(s):
-    """Convert Danish/Nordic characters to anglicized equivalents."""
+    """Convert Croatian diacritics to anglicized equivalents."""
     s = s.lower()
-    for danish, english in SPELLING_VARIANTS.items():
-        s = s.replace(danish, english)
+    for diacritic, ascii_ in SPELLING_VARIANTS.items():
+        s = s.replace(diacritic, ascii_)
     return s
 
 
@@ -79,7 +87,9 @@ def extract_core_words(s):
     s = s.lower()
     for pat in STRIP_PATTERNS:
         s = re.sub(pat, "", s)
-    words = re.findall(r"[a-zæøåöäü0-9]+", s)
+    for src, dst in SPELLING_VARIANTS.items():
+        s = s.replace(src, dst)
+    words = re.findall(r"[a-z0-9]+", s)
     return [w for w in words if len(w) > 1]
 
 
