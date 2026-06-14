@@ -34,7 +34,7 @@ function escapeRegExp(s: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// Network (retry with exponential backoff + jitter), mirrors the Danish tools.
+// Network (retry with exponential backoff + jitter).
 // ---------------------------------------------------------------------------
 
 async function fetchWithRetry(url: string, init?: RequestInit): Promise<Response> {

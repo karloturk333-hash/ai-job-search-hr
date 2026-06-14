@@ -144,10 +144,9 @@ The font wrapper is mandatory — if you just move `\begin{itemize}` outside `\l
 - Underscore: `\_`
 - Ampersand: `\&`
 
-### Non-English Cover Letters
-- Same template structure, just write content in the posting's language
-- Adjust date format to local convention
-- Adjust closing to local convention (e.g. "Med venlig hilsen," for Danish)
+### Language
+- This fork generates cover letters in **English** by default (see `/apply`), even for Croatian-language postings.
+- If you ever do write in another language: keep the same template structure, and adjust the date format and closing to local convention (e.g. "S poštovanjem," or "Lijep pozdrav," for Croatian).
 
 ## Checklist Before Finalizing
 - [ ] No em-dashes (use commas or periods instead)
