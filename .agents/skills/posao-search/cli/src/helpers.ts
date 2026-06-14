@@ -101,16 +101,27 @@ export interface JobCard {
   url: string;
 }
 
-/** Pull a `<div class="… CLS …">value</div>` field out of one card's HTML. */
+/**
+ * Pull a `<div class="… CLS …">value</div>` field out of one card's HTML.
+ * Matches CLS as an exact whitespace-delimited class token (so `title` does not
+ * match inside `title-icon`), and returns the first such div with non-empty text
+ * (skipping empty icon/wrapper divs that share the token).
+ */
 function cardField(body: string, cls: string): string | null {
+  // Anchor on the class (nesting-safe), matching CLS as a whole space-delimited
+  // token so `title` won't match inside `title-icon`. Iterate to skip empty
+  // icon/wrapper divs that share the token and return the first with text.
+  const c = escapeRegExp(cls);
   const re = new RegExp(
-    `<div class=["'][^"']*\\b${cls}\\b[^"']*["']>([\\s\\S]*?)</div>`,
-    "i"
+    `<div class=["'](?:[^"']*\\s)?${c}(?:\\s[^"']*)?["']>([\\s\\S]*?)</div>`,
+    "gi"
   );
-  const m = body.match(re);
-  if (!m) return null;
-  const value = clean(m[1]);
-  return value.length ? value : null;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(body)) !== null) {
+    const value = clean(m[1]);
+    if (value.length) return value;
+  }
+  return null;
 }
 
 /**
@@ -165,8 +176,8 @@ export interface JobDetail {
 /** Pull a labelled field: `…single_job_ad_left">Label:…</div><div …single_job_ad_right">value</div>`. */
 function labelValue(html: string, label: string): string | null {
   const re = new RegExp(
-    `single_job_ad_left["']>\\s*${escapeRegExp(label)}[^<]*</div>\\s*` +
-      `<div[^>]*single_job_ad_right["']>([\\s\\S]*?)</div>`,
+    `single_job_ad_left[^"']*["']>\\s*${escapeRegExp(label)}[^<]*</div>\\s*` +
+      `<div[^>]*single_job_ad_right[^"']*["']>([\\s\\S]*?)</div>`,
     "i"
   );
   const m = html.match(re);

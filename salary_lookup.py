@@ -36,8 +36,8 @@ SPELLING_VARIANTS = {
 # Croatian legal forms: d.o.o., j.d.o.o., d.d., k.d., j.t.d., obrt.
 # (Order matters: strip the longer j.d.o.o. before d.o.o./d.d.)
 STRIP_PATTERNS = [
-    r"\bj\.?d\.?o\.?o\.?",   # j.d.o.o.
-    r"\bd\.?o\.?o\.?",       # d.o.o.
+    r"\bj\.?d\.?o\.?o\.?(?!\w)",   # j.d.o.o.
+    r"\bd\.?o\.?o\.?(?!\w)",       # d.o.o.
     r"\bd\.?d\.?(?!\w)",     # d.d.
     r"\bk\.?d\.?(?!\w)",     # k.d.
     r"\bj\.?t\.?d\.?(?!\w)", # j.t.d.

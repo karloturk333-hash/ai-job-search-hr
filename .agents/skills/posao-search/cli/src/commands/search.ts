@@ -3,7 +3,6 @@ import {
   postForm,
   htmlFetch,
   parseJobCards,
-  parseHitCount,
   type JobCard,
 } from "../helpers";
 
@@ -44,10 +43,13 @@ function slugify(s: string): string {
 export async function runSearch(opts: SearchOptions): Promise<SearchResult> {
   let html: string;
   let source: string;
+  // Keyword search posts to /trazilica/ and only ever returns page 1, so the
+  // reported page must reflect what was actually fetched (not opts.page).
+  let fetchedPage = opts.page;
 
   if (opts.query) {
-    // Keyword search does not paginate via a simple GET; page 1 only.
-    source = `trazilica?sKljucne=${opts.query}`;
+    fetchedPage = 1;
+    source = "/trazilica/";
     html = await postForm("/trazilica/", {
       sKljucne: opts.query,
       is_submitted: "1",
@@ -67,8 +69,10 @@ export async function runSearch(opts: SearchOptions): Promise<SearchResult> {
     );
   }
 
-  let jobs = parseJobCards(html);
-  const total = parseHitCount(html);
-  if (opts.limit && opts.limit > 0) jobs = jobs.slice(0, opts.limit);
-  return { jobs, total, page: opts.page, source };
+  // Single parse: total is the full count on the page, before the limit cut.
+  const allJobs = parseJobCards(html);
+  const total = allJobs.length;
+  const jobs =
+    opts.limit && opts.limit > 0 ? allJobs.slice(0, opts.limit) : allJobs;
+  return { jobs, total, page: fetchedPage, source };
 }
