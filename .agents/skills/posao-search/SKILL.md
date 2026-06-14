@@ -53,13 +53,20 @@ bun run skills/posao-search/cli/src/cli.ts search --query "<keywords>" [flags]
 ```bash
 bun run skills/posao-search/cli/src/cli.ts search --occupation programer --format table
 bun run skills/posao-search/cli/src/cli.ts search --city zagreb --page 2 --format table
-bun run skills/posao-search/cli/src/cli.ts search --county grad-zagreb --format json
+bun run skills/posao-search/cli/src/cli.ts search --county zagreb --format json
 ```
 
 - `--occupation <slug>` — posao.hr occupation page (`/zanimanja/<slug>/`)
 - `--city <name>` — jobs in a city (`/gradovi/<slug>/`); diacritics are handled
 - `--county <name>` — jobs in a county/županija (`/zupanije/<slug>/`)
 - `--page <n>` — page number for browse paths (`/stranica/<n>/`)
+
+> **Županija slugs** are the standard county names: `zagreb` (Grad Zagreb),
+> `zagrebacka`, `splitsko-dalmatinska`, `primorsko-goranska`, `osjecko-baranjska`,
+> `istarska`, `dubrovacko-neretvanska`, `zadarska`, etc. (`inozemstvo` = abroad).
+> **Tip:** posao.hr keyword search ranks Croatian terms (`programer`) far better
+> than English phrases (`full stack`) — prefer Croatian keywords, or browse by
+> occupation/city/county, for tech roles.
 
 ### Fetch full job detail
 
